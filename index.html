@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLab | Premium Peptide Research & Clinical Laboratory</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aura: {
+                            blue: '#00A3E0',
+                            light: '#B3E5FC',
+                            ice: '#F0F9FF',
+                            slate: '#0F172A',
+                            muted: '#64748B',
+                            glass: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'Inter', 'sans-serif'],
+                        mono: ['Courier New', 'monospace']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(148, 163, 184, 0.05);
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass-nav.scrolled {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 163, 224, 0.08);
+            box-shadow: 0 4px 20px -5px rgba(15, 23, 42, 0.03);
+        }
+        .grid-bg {
+            background-image: linear-gradient(rgba(0, 163, 224, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 163, 224, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .dot-bg {
+            background-image: radial-gradient(rgba(0, 163, 224, 0.15) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 7s infinite alternate ease-in-out; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #00A3E0; border-radius: 3px; }
+        * { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-white text-aura-slate font-sans antialiased overflow-x-hidden" x-data="{ mobileMenu: false }">
+
+    <!-- Sticky Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 glass-nav py-4">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex justify-between items-center">
+            
+            <a href="#" class="flex items-center space-x-2">
+                <i class="fa-solid fa-flask-vial text-2xl text-aura-blue"></i>
+                <span class="text-xl font-semibold tracking-tight">Aura<span class="text-aura-blue">Lab</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center space-x-8 text-[15px] font-medium">
+                <a href="#hero" class="hover:text-aura-blue transition">Home</a>
+                <a href="#about" class="hover:text-aura-blue transition">About</a>
+                <a href="#clinical" class="hover:text-aura-blue transition">Science</a>
+                <a href="#products" class="hover:text-aura-blue transition">Compounds</a>
+                <a href="#faq" class="hover:text-aura-blue transition">FAQ</a>
+                <a href="#contact" class="hover:text-aura-blue transition">Contact</a>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="#products" class="group flex items-center space-x-2 bg-aura-blue text-white hover:bg-aura-slate transition px-5 py-2.5 rounded-full text-sm font-medium tracking-wide">
+                    <span>Shop Now</span>
+                    <i class="fa-solid fa-arrow-right text-[11px] group-hover:translate-x-1 transition"></i>
+                </a>
+            </div>
+
+            <button @click="mobileMenu = !mobileMenu" class="md:hidden text-2xl text-aura-slate focus:outline-none">
+                <i :class="mobileMenu ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenu" x-transition class="absolute top-16 left-0 w-full bg-white shadow-lg border-b md:hidden z-40">
+            <div class="flex flex-col space-y-4 p-6 font-medium">
+                <a @click="mobileMenu = false" href="#hero" class="hover:text-aura-blue">Home</a>
+                <a @click="mobileMenu = false" href="#about" class="hover:text-aura-blue">About</a>
+                <a @click="mobileMenu = false" href="#clinical" class="hover:text-aura-blue">Science</a>
+                <a @click="mobileMenu = false" href="#products" class="hover:text-aura-blue">Compounds</a>
+                <a @click="mobileMenu = false" href="#faq" class="hover:text-aura-blue">FAQ</a>
+                <a @click="mobileMenu = false" href="#contact" class="hover:text-aura-blue">Contact</a>
+                <a @click="mobileMenu = false" href="#products" class="bg-aura-blue text-white text-center py-2.5 rounded-full">Shop Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center overflow-hidden pt-20 grid-bg">
+        <div class="absolute -top-32 -right-32 w-96 h-96 bg-aura-light/30 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+        <div class="absolute top-1/3 left-1/4 w-72 h-72 bg-aura-blue/5 rounded-full mix-blend-multiply filter blur-2xl animate-blob animation-delay-2000"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10 py-16">
+            <div id="hero-content" class="space-y-6">
+                <div class="inline-flex items-center space-x-2 bg-aura-ice border border-aura-blue/20 text-aura-blue px-3 py-1 rounded-full text-xs font-medium tracking-wide">
+                    <i class="fa-solid fa-circle-check text-[10px] animate-pulse"></i>
+                    <span>For Laboratory Research Purposes Only</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
+                    Premium <span class="text-aura-blue">Peptide</span> Innovation <br class="hidden md:block"> For Scientific Discovery.
+                </h1>
+                <p class="text-aura-muted text-base max-w-lg leading-relaxed">
+                    AuraLab provides ultra-high purity compounds synthesized for research reliability. Backed by third-party certification and clinical grading.
+                </p>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-2">
+                    <a href="#products" class="group flex items-center space-x-2 bg-aura-slate text-white hover:bg-aura-blue transition px-6 py-3 rounded-full text-sm font-medium tracking-wide shadow-lg">
+                        <span>View Portfolio</span>
+                    </a>
+                    <a href="#coa-section" class="flex items-center space-x-2 text-aura-slate hover:text-aura-blue font-medium text-sm">
+                        <i class="fa-solid fa-file-contract text-aura-blue"></i>
+                        <span>Certificate of Analysis</span>
+                    </a>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 pt-4 text-aura-slate lg:pt-6">
+                    <div class="flex items-center space-x-2 glass-card py-2 px-3 rounded-lg border">
+                        <i class="fa-solid fa-shield-halved text-aura-blue"></i>
+                        <span class="font-semibold text-xs">99%+ Purity Guaranteed</span>
+                    </div>
+                    <div class="flex items-center space-x-2 glass-card py-2 px-3 rounded-lg border">
+                        <i class="fa-solid fa-vial-circle-check text-aura-blue"></i>
+                        <span class="font-semibold text-xs">Third-Party Tested</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Content -->
+            <div id="hero-vial-container" class="relative flex justify-center items-center">
+                <div class="absolute w-[380px] h-[380px] dot-bg rounded-full border border-aura-blue/5"></div>
+                <img src="images/peptide-vial.png" alt="Clinical Peptide Vial" class="relative z-10 w-[70%] max-w-[320px] h-auto drop-shadow-2xl animate-float">
+                <div class="absolute top-[20%] right-[10%] glass-card p-2 rounded-lg text-xs font-mono text-aura-blue">CONC/ 10mg</div>
+                <div class="absolute bottom-[20%] left-[10%] glass-card p-2 rounded-lg text-xs font-mono text-aura-slate">PH: 7.35</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="bg-aura-slate py-12 text-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="flex items-start space-x-4 border-r border-white/10 last:border-0 pr-4">
+                <div class="bg-aura-blue p-2 rounded-lg"><i class="fa-solid fa-microscope text-lg"></i></div>
+                <div><h3 class="font-medium text-[14px]">Synthesis Modeling</h3><p class="text-white/60 text-xs">HPLC tested compound purity with logs.</p></div>
+            </div>
+            <div class="flex items-start space-x-4 border-r border-white/10 last:border-0 pr-4">
+                <div class="bg-aura-blue p-2 rounded-lg"><i class="fa-solid fa-shield-virus text-lg"></i></div>
+                <div><h3 class="font-medium text-[14px]">Secure Sealing</h3><p class="text-white/60 text-xs">Temper-evident vacuum pressurized sealed tags.</p></div>
+            </div>
+            <div class="flex items-start space-x-4">
+                <div class="bg-aura-blue p-2 rounded-lg"><i class="fa-solid fa-truck-fast text-lg"></i></div>
+                <div><h3 class="font-medium text-[14px]">Cold-Chain Priority</h3><p class="text-white/60 text-xs">Overnight climate regulation transit preserves logs.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="py-20 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div id="about-left" class="space-y-6">
+                <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">About AuraLab</span>
+                <h2 class="text-3xl font-bold tracking-tight text-aura-slate">Pioneering Clinical-Grade Research Reagents</h2>
+                <p class="text-aura-muted text-sm leading-relaxed">
+                    AuraLab is a dedicated laboratory facility setting benchmarks in synthetic biological research. Our vision centers around creating high-affinity peptide compounds using climate-regulated vacuum loops designed to eliminate zero-point trace contamination.
+                </p>
+                <p class="text-aura-muted text-sm leading-relaxed">
+                    We bridge the index gap between theoretical laboratory assessment benchmarks and actual structural matrices, serving innovation centers globally.
+                </p>
+                <div class="grid grid-cols-2 gap-4 pt-4">
+                    <div class="glass-card p-4 rounded-xl border border-aura-blue/5">
+                        <span class="text-2xl font-bold text-aura-blue">99.8%</span>
+                        <p class="text-xs text-aura-muted mt-1">Average Purity Index</p>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border border-aura-blue/5">
+                        <span class="text-2xl font-bold text-aura-blue">14+</span>
+                        <p class="text-xs text-aura-muted mt-1">Analytical Control Layers</p>
+                    </div>
+                </div>
+            </div>
+            <div id="about-right" class="relative flex justify-center">
+                <div class="absolute -top-10 -right-10 w-64 h-64 bg-aura-light/20 rounded-full filter blur-3xl animate-blob"></div>
+                <div class="glass-card p-8 rounded-3xl border border-aura-blue/10 max-w-sm space-y-4 shadow-xl">
+                    <div class="border-b pb-3 border-aura-blue/5">
+                        <span class="font-mono text-aura-blue text-[10px]">ISO:9001 COMPLIANT</span>
+                        <h4 class="font-bold text-lg mt-1">Laboratory Paradigm</h4>
+                    </div>
+                    <p class="text-xs text-aura-muted leading-relaxed">Every synthesis undergoes climate absolute insulation matrix modeling to preserve structural thresholds accurately.</p>
+                    <ul class="text-xs space-y-2 font-medium text-aura-slate/80">
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-dot text-aura-blue text-[8px]"></i><span>Hepta-filtered insulation matrix</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-dot text-aura-blue text-[8px]"></i><span>Continuous HPLC buffer checks</span></li>
+                        <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-dot text-aura-blue text-[8px]"></i><span>Climate isolated vault buffer logs</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What We Do Section -->
+    <section id="what-we-do" class="py-20 bg-aura-ice/40 dot-bg">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 text-center mb-12">
+            <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">Our Synthesis Loop</span>
+            <h2 class="text-3xl font-bold tracking-tight text-aura-slate mt-1">Advanced Verification Workflow</h2>
+            <p class="text-aura-muted text-sm mt-3 max-w-md mx-auto">How AuraLab guarantees molecular integrity across research batches.</p>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-3 gap-8" id="what-we-do-cards">
+            
+            <div class="glass-card p-6 rounded-2xl hover:border-aura-blue/30 transition duration-300">
+                <div class="bg-aura-blue text-white w-10 h-10 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-atom"></i></div>
+                <h3 class="font-bold text-lg text-aura-slate">1. Synthesis Modeling</h3>
+                <p class="text-xs text-aura-muted mt-2 leading-relaxed">Chain alignment of amino acids using automated buffer matrix regulation. Zero binding traces insulation buffer logs synthetics accurately verified.</p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl hover:border-aura-blue/30 transition duration-300">
+                <div class="bg-aura-blue text-white w-10 h-10 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-filter"></i></div>
+                <h3 class="font-bold text-lg text-aura-slate">2. Multi-Stage Purification</h3>
+                <p class="text-xs text-aura-muted mt-2 leading-relaxed">High-performance vacuum filtration removes synthetic buffers. Compound holds accurate affinity structural weight preserved safely.</p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl hover:border-aura-blue/30 transition duration-300">
+                <div class="bg-aura-blue text-white w-10 h-10 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-stamp"></i></div>
+                <h3 class="font-bold text-lg text-aura-slate">3. Certification & Seal</h3>
+                <p class="text-xs text-aura-muted mt-2 leading-relaxed">Continuous climate isolation preservation. Vacuum-rated scaling ensures absolute preservation matrix correctly logging thresholds buffers.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Product Showcase -->
+    <section id="showcase" class="py-20 bg-white relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex flex-col lg:flex-row items-center gap-12 glass-card p-8 lg:p-12 rounded-3xl border border-aura-blue/10 shadow-xl" id="showcase-box">
+                <div class="lg:w-1/2 flex justify-center relative">
+                    <div class="absolute w-full h-full grid-bg opacity-30"></div>
+                    <img src="images/peptide-vial.png" alt="Showcase Vial" class="w-[60%] drop-shadow-3xl max-w-[280px] animate-float">
+                </div>
+                <div class="lg:w-1/2 space-y-6">
+                    <span class="bg-aura-ice text-aura-blue text-xs font-semibold px-3 py-1 rounded-md">Flagship Compound</span>
+                    <h3 class="text-3xl font-bold text-aura-slate">BPC-157 Synthesis</h3>
+                    <p class="text-sm text-aura-muted leading-relaxed">Our premium synthesis BPC-157 compound maintains absolute theoretical correlation thresholds verified via multiple climate-controlled absolute insulation buffers synthesis correctly logged.</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-xs font-mono">
+                        <div class="p-3 bg-aura-ice/40 rounded-lg border"><span>Structure Index</span><br><span class="font-bold text-aura-slate">Chain-H2</span></div>
+                        <div class="p-3 bg-aura-ice/40 rounded-lg border"><span>Trace Threshold</span><br><span class="font-bold text-aura-slate">< 0.08%</span></div>
+                    </div>
+
+                    <a href="#products" class="inline-flex items-center space-x-2 bg-aura-slate text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-aura-blue transition">
+                        <span>View Compounds Matrix</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clinical Portfolio Section -->
+    <section id="clinical" class="py-20 bg-aura-ice/40 dot-bg">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center max-w-xl mx-auto mb-12" id="clinical-header">
+                <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">Clinical Statement</span>
+                <h2 class="text-3xl font-bold tracking-tight text-aura-slate mt-1">Scientific Correlation & Data</h2>
+                <p class="text-aura-muted text-sm mt-3">Advanced peptide structure studies supported by documented laboratory assessments.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-6" id="clinical-left">
+                    <div class="glass-card p-6 rounded-2xl space-y-4">
+                        <span class="font-mono text-aura-blue text-xs">LOG ID: AL-9921-X</span>
+                        <h4 class="font-semibold text-lg text-aura-slate">Structural Stability</h4>
+                        <p class="text-sm text-aura-muted leading-relaxed">Synthetic biological compounds synthesized at AuraLab maintain strict structural threshold of >99% stability index.</p>
+                        <ul class="space-y-2 text-xs text-aura-slate/80 font-medium">
+                            <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-aura-blue text-[10px]"></i><span>Thermal Degradation Resistance Passed</span></li>
+                            <li class="flex items-center space-x-2"><i class="fa-solid fa-check text-aura-blue text-[10px]"></i><span>No synthetic binder contamination</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4" id="clinical-right">
+                    <div class="bg-white border hover:border-aura-blue/40 transition p-5 rounded-xl flex items-start space-x-4 shadow-sm">
+                        <i class="fa-solid fa-file-waveform text-aura-blue text-xl pt-1"></i>
+                        <div>
+                            <h5 class="font-semibold text-[15px] text-aura-slate">Gastric Cytoprotective Effects study</h5>
+                            <p class="text-xs text-aura-muted mt-1 leading-relaxed">Research log correlating BPC-157 to prompt structural cell synthesis indices.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border hover:border-aura-blue/40 transition p-5 rounded-xl flex items-start space-x-4 shadow-sm">
+                        <i class="fa-solid fa-file-circle-nodes text-aura-blue text-xl pt-1"></i>
+                        <div>
+                            <h5 class="font-semibold text-[15px] text-aura-slate">Thymosin Beta 4 Regulative Study</h5>
+                            <p class="text-xs text-aura-muted mt-1 leading-relaxed">Assessment of actin-sequestering kinetics and compound stability.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="products" class="py-20 grid-bg">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 text-center mb-12">
+             <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">Scientific Collection</span>
+             <h2 class="text-3xl font-bold tracking-tight text-aura-slate">Research Compounds Grid</h2>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-3 gap-6" id="product-grid">
+            <!-- Card 1 -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col justify-between group hover:border-aura-blue/30 transition duration-300">
+                <div class="space-y-4">
+                    <div class="h-40 mb-3 flex justify-center bg-transparent relative">
+                        <img src="images/bpc157.png" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition duration-500" alt="BPC-157">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div><h3 class="text-xl font-bold text-aura-slate">BPC-157</h3><p class="font-mono text-[11px] text-aura-muted">Body Protective Compound</p></div>
+                        <span class="bg-aura-ice text-aura-blue text-xs font-semibold px-2 py-1 rounded">99.2% Purity</span>
+                    </div>
+                    <div class="bg-aura-ice/40 p-3 rounded-lg space-y-2 border">
+                        <div class="flex justify-between text-xs"><span class="text-aura-muted">Weight</span><span class="font-mono">1419.5 Da</span></div>
+                        <div class="flex justify-between text-xs border-t pt-1"><span class="text-aura-muted">Formula</span><span class="font-mono">C62H98N16O22</span></div>
+                    </div>
+                    <div><span class="text-xs font-semibold text-aura-slate">Research Focus:</span><p class="text-xs text-aura-muted">Tissue healing correlation pathways verification matrix.</p></div>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <span class="font-bold text-lg">$65.00</span>
+                    <a href="#" class="group-hover:bg-aura-blue group-hover:text-white bg-aura-slate text-white text-xs px-4 py-2 rounded-full">View Research</a>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col justify-between group hover:border-aura-blue/30 transition duration-300">
+                <div class="space-y-4">
+                    <div class="h-40 mb-3 flex justify-center bg-transparent relative">
+                        <img src="images/tb500.png" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition duration-500" alt="TB-500">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div><h3 class="text-xl font-bold text-aura-slate">TB-500</h3><p class="font-mono text-[11px] text-aura-muted">Thymosin Beta 4</p></div>
+                        <span class="bg-aura-ice text-aura-blue text-xs font-semibold px-2 py-1 rounded">98.9% Purity</span>
+                    </div>
+                    <div class="bg-aura-ice/40 p-3 rounded-lg space-y-2 border">
+                        <div class="flex justify-between text-xs"><span class="text-aura-muted">Weight</span><span class="font-mono">4963.4 Da</span></div>
+                        <div class="flex justify-between text-xs border-t pt-1"><span class="text-aura-muted">Formula</span><span class="font-mono">C212H350N56O78S1</span></div>
+                    </div>
+                </div>
+                <!-- pricing similar to card 1 -->
+                <div class="mt-6 flex justify-between items-center"><span class="font-bold text-lg">$72.00</span><a href="#" class="group-hover:bg-aura-blue group-hover:text-white bg-aura-slate text-white text-xs px-4 py-2 rounded-full">View Research</a></div>
+            </div>
+            <!-- Card 3 -->
+            <div class="glass-card p-6 rounded-2xl flex flex-col justify-between group hover:border-aura-blue/30 transition duration-300">
+                <div class="space-y-4">
+                    <div class="h-40 mb-3 flex justify-center bg-transparent relative">
+                        <img src="images/semaglutide.png" class="h-full object-contain filter drop-shadow-md group-hover:scale-105 transition duration-500" alt="Semaglutide">
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div><h3 class="text-xl font-bold text-aura-slate">Semaglutide</h3><p class="font-mono text-[11px] text-aura-muted">GLP-1 Analog</p></div>
+                        <span class="bg-aura-ice text-aura-blue text-xs font-semibold px-2 py-1 rounded">99.5% Purity</span>
+                    </div>
+                    <div class="bg-aura-ice/40 p-3 rounded-lg space-y-2 border">
+                        <div class="flex justify-between text-xs"><span class="text-aura-muted">Weight</span><span class="font-mono">4113.5 Da</span></div>
+                        <div class="flex justify-between text-xs border-t pt-1"><span class="text-aura-muted">Formula</span><span class="font-mono">C187H291N45O59</span></div>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-between items-center"><span class="font-bold text-lg">$85.00</span><a href="#" class="group-hover:bg-aura-blue group-hover:text-white bg-aura-slate text-white text-xs px-4 py-2 rounded-full">View Research</a></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-white relative">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-12" id="faq-header">
+                <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">Support Center</span>
+                <h2 class="text-3xl font-bold tracking-tight text-aura-slate">Frequently Asked Questions</h2>
+            </div>
+            <div class="space-y-4" id="faq-list">
+                <!-- Alpine FAQ item 1 -->
+                <div x-data="{ open: false }" class="glass-card rounded-xl border border-aura-blue/5 overflow-hidden">
+                    <button @click="open = !open" class="w-full flex justify-between items-center p-5 text-left font-semibold text-aura-slate text-sm">
+                        <span>Are items shipped climate-controlled?</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                    </button>
+                    <div x-show="open" x-collapse p-5 class="p-5 text-xs text-aura-muted border-t border-aura-blue/5 leading-relaxed">
+                        Yes. All synthetic biological reagents undergo climate vacuum sealed loops preserve insulation matrix correctly buffer logs overnight refrigerants guarantees precision safely.
+                    </div>
+                </div>
+                <!-- Alpine FAQ item 2 -->
+                <div x-data="{ open: false }" class="glass-card rounded-xl border border-aura-blue/5 overflow-hidden">
+                    <button @click="open = !open" class="w-full flex justify-between items-center p-5 text-left font-semibold text-aura-slate text-sm">
+                        <span>Can I access batch Certificate of Analysis (COA)?</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                    </button>
+                    <div x-show="open" x-collapse p-5 class="p-5 text-xs text-aura-muted border-t border-aura-blue/5 leading-relaxed">
+                        Yes. Batch certificates confirm theoretical correlation thresholds buffers verifies exact synthesis composition logs fully transparent.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-aura-ice/40 dot-bg">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-12" id="contact-grid">
+            <div class="space-y-6">
+                <span class="text-aura-blue text-xs font-semibold uppercase tracking-wider">Connect with AuraLab</span>
+                <h2 class="text-3xl font-bold tracking-tight text-aura-slate">Get in Touch with our Clinical Coordinators</h2>
+                <p class="text-aura-muted text-sm leading-relaxed">Have custom synthesis matrix insulation requests correctly logging thresholds setups buffers buffers accurately safely setups structure safely setup.</p>
+                <div class="space-y-4 text-xs font-medium text-aura-slate">
+                    <div class="flex items-center space-x-3"><i class="fa-solid fa-envelope text-aura-blue"></i><span>lab@auralab-clinical.research</span></div>
+                    <div class="flex items-center space-x-3"><i class="fa-solid fa-phone text-aura-blue"></i><span>+1 (800) AURALAB-SCI</span></div>
+                </div>
+            </div>
+            
+            <!-- Contact Form -->
+            <div class="glass-card p-8 rounded-3xl border border-aura-blue/10 shadow-lg">
+                <form action="#" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-aura-slate mb-1">Full Name</label>
+                        <input type="text" placeholder="Dr. John Doe" class="w-full text-xs p-2.5 rounded-lg border focus:border-aura-blue outline-none bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-aura-slate mb-1">Research Email</label>
+                        <input type="email" placeholder="john@university.edu" class="w-full text-xs p-2.5 rounded-lg border focus:border-aura-blue outline-none bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-aura-slate mb-1">Compound of Interest</label>
+                        <input type="text" placeholder="BPC-157 / TB-500" class="w-full text-xs p-2.5 rounded-lg border focus:border-aura-blue outline-none bg-white/50">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-aura-slate mb-1">Message</label>
+                        <textarea rows="3" placeholder="Describe your synthesis request details..." class="w-full text-xs p-2.5 rounded-lg border focus:border-aura-blue outline-none bg-white/50"></textarea>
+                    </div>
+                    <button class="w-full bg-aura-blue text-white py-2.5 rounded-full text-xs font-semibold hover:bg-aura-slate transition">Send Transmission</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust / COA Section -->
+    <section id="coa-section" class="py-16 bg-white"><div class="max-w-4xl mx-auto px-6 text-center"><span class="text-aura-blue text-xs font-semibold uppercase">Quality Assurance</span><h2 class="text-2xl font-bold mt-1 text-aura-slate">Certificate of Analysis (COA)</h2><div class="mt-6 glass-card border flex flex-col md:flex-row items-center justify-between p-5 rounded-xl max-w-xl mx-auto space-y-4 md:space-y-0"><div class="flex items-center space-x-3"><div class="bg-aura-ice p-2 rounded-full text-aura-blue"><i class="fa-solid fa-file-circle-check text-xl"></i></div><div class="text-left"><h4 class="font-semibold text-sm text-aura-slate">Compound Batch AL-4481</h4><p class="text-[10px] text-aura-muted">March 15, 2026</p></div></div><a href="#" class="bg-aura-blue text-white px-4 py-2 rounded-full text-xs font-medium">Download COA</a></div></div></section>
+
+    <!-- Stealth Shipping -->
+    <section id="shipping" class="py-16 bg-aura-slate text-white relative overflow-hidden"><div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 items-center"><div><span class="text-aura-blue text-xs font-semibold uppercase">Logistics</span><h2 class="text-2xl font-bold mt-1">Climate Stealth Fulfillment</h2><p class="text-white/70 text-xs mt-3 leading-relaxed">Multi-layered packaging structures vacuum sealed safely logged preserve refrigeration correctly.</p></div><div class="bg-white/5 p-4 rounded-xl border border-white/10 max-w-xs mx-auto"><div class="flex items-center justify-between border-b border-white/5 pb-2"><span class="text-xs">Status</span><span class="text-green-400 text-xs">ONLINE</span></div></div></div></section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t py-12 text-aura-slate/60 text-xs">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center border-b pb-8">
+            <div><div class="flex items-center space-x-2"><i class="fa-solid fa-flask-vial text-xl text-aura-blue"></i><span class="text-base font-semibold tracking-tight text-aura-slate">AuraLab</span></div></div>
+            <div class="flex space-x-4 md:justify-end text-xs"><a href="#" class="hover:text-aura-blue">Terms</a><a href="#" class="hover:text-aura-blue">Shipping</a><a href="#" class="hover:text-aura-blue">Contact</a></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 pt-6">
+            <p class="font-semibold text-[10px] text-aura-slate">LIMITATION OF LIABILITY & LEGAL DISCLAIMER</p>
+            <p class="mt-1 leading-relaxed text-[10px]">
+                The products offered on this website are synthesized for laboratory research study and analytical benchmark purposes only. Not intended for human consumption or therapeutic direct biological application. AuraLab accepts no liability for misuse, abuse, or unauthorized application handling.
+            </p>
+            <p class="mt-4 text-[10px]">© 2026 AuraLab Research Clinical Synthesis. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.from("#hero-content > *", { opacity: 0, y: 30, duration: 0.8, stagger: 0.2, ease: "power2.out" });
+        gsap.from("#hero-vial-container", { opacity: 0, scale: 0.9, duration: 1.2, ease: "power2.out", delay: 0.4 });
+
+        gsap.from("#about-left", { scrollTrigger: { trigger: "#about", start: "top 88%" }, opacity: 0, x: -40, duration: 0.8 });
+        gsap.from("#about-right", { scrollTrigger: { trigger: "#about", start: "top 88%" }, opacity: 0, x: 40, duration: 0.8 });
+
+        gsap.from("#what-we-do-cards > *", { scrollTrigger: { trigger: "#what-we-do", start: "top 88%" }, opacity: 0, y: 30, duration: 0.8, stagger: 0.15, ease: "power2.out" });
+        gsap.from("#showcase-box", { scrollTrigger: { trigger: "#showcase", start: "top 88%" }, opacity: 0, scale: 0.95, duration: 0.8 });
+
+        gsap.from("#clinical-header", { scrollTrigger: { trigger: "#clinical", start: "top 88%" }, opacity: 0, y: 20, duration: 0.8 });
+        gsap.from("#clinical-left", { scrollTrigger: { trigger: "#clinical", start: "top 82%" }, opacity: 0, x: -30, duration: 0.8 });
+        gsap.from("#clinical-right > *", { scrollTrigger: { trigger: "#clinical", start: "top 82%" }, opacity: 0, x: 30, duration: 0.8, stagger: 0.15 });
+
+        gsap.from("#product-grid > *", { scrollTrigger: { trigger: "#products", start: "top 85%" }, opacity: 0, y: 30, duration: 0.8, stagger: 0.15 });
+        gsap.from("#faq-list", { scrollTrigger: { trigger: "#faq", start: "top 88%" }, opacity: 0, y: 30, duration: 0.8 });
+        gsap.from("#contact-grid", { scrollTrigger: { trigger: "#contact", start: "top 85%" }, opacity: 0, y: 30, duration: 0.8 });
+    </script>
+
+</body>
+</html>
